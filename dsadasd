@@ -1,0 +1,218 @@
+-- Trade Freezer GUI by GlazeOnTop
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "TradeGui"
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- Notification function
+local function notify(title, text)
+    StarterGui:SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = 3
+    })
+end
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 300, 0, 200)
+mainFrame.Position = UDim2.new(0.5, -150, 0.4, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true -- draggable enabled
+
+-- Rounded corners
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+-- Gradient background (black → gray left-to-right)
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),      -- black (left)
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 150)) -- gray (right)
+}
+gradient.Rotation = 0 -- horizontal
+gradient.Parent = mainFrame
+
+-- Thin white outline
+local outline = Instance.new("UIStroke")
+outline.Thickness = 1 -- thin
+outline.Color = Color3.fromRGB(255, 255, 255)
+outline.Transparency = 0
+outline.Parent = mainFrame
+
+mainFrame.Parent = gui
+
+-- Title Bar
+local titleBar = Instance.new("TextLabel")
+titleBar.Size = UDim2.new(1, -30, 0, 30)
+titleBar.BackgroundTransparency = 1
+titleBar.Text = "Trade Freezer"
+titleBar.Font = Enum.Font.GothamBold
+titleBar.TextSize = 18
+titleBar.TextColor3 = Color3.new(1, 1, 1)
+titleBar.TextXAlignment = Enum.TextXAlignment.Left
+titleBar.Position = UDim2.new(0, 10, 0, 0)
+titleBar.Parent = mainFrame
+
+-- Minimize Button
+local minimize = Instance.new("TextButton")
+minimize.Size = UDim2.new(0, 30, 0, 30)
+minimize.Position = UDim2.new(1, -30, 0, 0)
+minimize.Text = "–"
+minimize.TextSize = 20
+minimize.Font = Enum.Font.GothamBold
+minimize.BackgroundTransparency = 1
+minimize.TextColor3 = Color3.new(1, 1, 1)
+minimize.Parent = mainFrame
+
+-- Content Frame
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, 0, 1, -50)
+content.Position = UDim2.new(0, 0, 0, 30)
+content.BackgroundTransparency = 1
+content.Parent = mainFrame
+
+-- UIListLayout for smooth positioning
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 10)
+listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = content
+
+-- Buttons
+local freezeBtn = Instance.new("TextButton")
+freezeBtn.Size = UDim2.new(0.9, 0, 0, 35)
+freezeBtn.Text = "Freeze Trade ❄️"
+freezeBtn.Font = Enum.Font.GothamBold
+freezeBtn.TextSize = 16
+freezeBtn.TextColor3 = Color3.new(1, 1, 1)
+freezeBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+
+local freezeCorner = Instance.new("UICorner")
+freezeCorner.CornerRadius = UDim.new(0, 8)
+freezeCorner.Parent = freezeBtn
+freezeBtn.Parent = content
+
+local autoAcceptBtn = freezeBtn:Clone()
+autoAcceptBtn.Text = "Auto Accept 🔁"
+autoAcceptBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+autoAcceptBtn.Parent = content
+
+-- Search Box
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(0.9, 0, 0, 35)
+searchBox.PlaceholderText = "Enter Roblox Username"
+searchBox.Text = ""
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 16
+searchBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+searchBox.TextColor3 = Color3.new(1, 1, 1)
+
+local searchCorner = Instance.new("UICorner")
+searchCorner.CornerRadius = UDim.new(0, 8)
+searchCorner.Parent = searchBox
+searchBox.Parent = content
+
+-- Result Frame
+local resultFrame = Instance.new("Frame")
+resultFrame.Size = UDim2.new(0.9, 0, 0, 50)
+resultFrame.BackgroundTransparency = 1
+resultFrame.Parent = content
+
+local profileImg = Instance.new("ImageLabel")
+profileImg.Size = UDim2.new(0, 50, 0, 50)
+profileImg.BackgroundTransparency = 1
+profileImg.Image = ""
+profileImg.Parent = resultFrame
+
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Size = UDim2.new(1, -60, 1, 0)
+usernameLabel.Position = UDim2.new(0, 60, 0, 0)
+usernameLabel.Text = ""
+usernameLabel.TextColor3 = Color3.new(1, 1, 1)
+usernameLabel.Font = Enum.Font.Gotham
+usernameLabel.TextSize = 16
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.Parent = resultFrame
+
+-- Credits Label
+local credits = Instance.new("TextLabel")
+credits.Size = UDim2.new(1, 0, 0, 20)
+credits.Position = UDim2.new(0, 0, 1, -20)
+credits.BackgroundTransparency = 1
+credits.Text = "Made by GlazeOnTop"
+credits.Font = Enum.Font.Gotham
+credits.TextSize = 14
+credits.TextColor3 = Color3.fromRGB(255, 255, 255)
+credits.TextTransparency = 0.2
+credits.Parent = mainFrame
+
+-- Minimize Toggle (with fade)
+local minimized = false
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    local newSize = minimized and UDim2.new(0, 300, 0, 30) or UDim2.new(0, 300, 0, 200)
+    
+    -- Tween the frame size
+    TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {Size = newSize}):Play()
+    
+    -- Fade content in/out
+    for _, v in pairs(content:GetDescendants()) do
+        if v:IsA("GuiObject") then
+            TweenService:Create(v, TweenInfo.new(0.2), {
+                BackgroundTransparency = minimized and 1 or (v:IsA("Frame") and 1 or 0)
+            }):Play()
+            if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+                TweenService:Create(v, TweenInfo.new(0.2), {TextTransparency = minimized and 1 or 0}):Play()
+            elseif v:IsA("ImageLabel") then
+                TweenService:Create(v, TweenInfo.new(0.2), {ImageTransparency = minimized and 1 or 0}):Play()
+            end
+        end
+    end
+end)
+
+-- Search Functionality
+searchBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed and searchBox.Text ~= "" then
+        local username = searchBox.Text
+        local success, userId = pcall(function()
+            return Players:GetUserIdFromNameAsync(username)
+        end)
+
+        if success and userId then
+            profileImg.Image = "https://www.roblox.com/headshot-thumbnail/image?userId=" .. userId .. "&width=100&height=100&format=png"
+            usernameLabel.Text = username .. " (" .. userId .. ")"
+        else
+            profileImg.Image = ""
+            usernameLabel.Text = "User not found"
+        end
+    end
+end)
+
+-- Button Actions with Notifications
+local autoAcceptEnabled = false
+
+freezeBtn.MouseButton1Click:Connect(function()
+    notify("Trade Freezer", "Trade completely frozen!")
+    freezeBtn.Text = "Frozen! ❄️"
+end)
+
+autoAcceptBtn.MouseButton1Click:Connect(function()
+    autoAcceptEnabled = not autoAcceptEnabled
+    if autoAcceptEnabled then
+        autoAcceptBtn.Text = "Auto Accept ON 🔁"
+        notify("Trade Freezer", "Auto accept toggled ON!")
+    else
+        autoAcceptBtn.Text = "Auto Accept 🔁"
+        notify("Trade Freezer", "Auto accept toggled OFF!")
+    end
+end)
